@@ -336,6 +336,23 @@ def canonical_inference(
             "investigate": investigate_threshold,
             "high_risk": high_risk_threshold,
         },
+        "explanation": {
+            "method": "component_score_transparency",
+            "decision": decision,
+            "component_scores": {
+                "rule": float(rule_score),
+                "anomaly": float(anomaly_score),
+                "catboost": catboost_score,
+                "graph": float(graph_score),
+                "temporal": None,
+            },
+            "calibrated_probability": calibrated_probability,
+            "investigate_threshold": investigate_threshold,
+            "high_risk_threshold": high_risk_threshold,
+            "unavailable_components": ["temporal"],
+            "feature_level_attribution_available": False,
+            "full_ensemble_shap_available": False,
+        },
         "runtime_contract": {
             "synthetic_only": True,
             "human_approval_required": True,

@@ -60,6 +60,21 @@ def test_cycle2_canonical_inference_smoke_and_safety_contract():
     assert result["components"]["temporal_score"] is None
     assert result["components"]["temporal_missing"] == 1
 
+    explanation = result["explanation"]
+    assert explanation["method"] == "component_score_transparency"
+    assert explanation["decision"] == result["decision"]
+    assert explanation["component_scores"]["rule"] == result["components"]["rule_score"]
+    assert explanation["component_scores"]["anomaly"] == result["components"]["anomaly_score"]
+    assert explanation["component_scores"]["catboost"] == result["components"]["catboost_score"]
+    assert explanation["component_scores"]["graph"] == result["components"]["graph_score"]
+    assert explanation["component_scores"]["temporal"] is None
+    assert explanation["calibrated_probability"] == result["probabilities"]["calibrated"]
+    assert explanation["investigate_threshold"] == result["thresholds"]["investigate"]
+    assert explanation["high_risk_threshold"] == result["thresholds"]["high_risk"]
+    assert explanation["unavailable_components"] == ["temporal"]
+    assert explanation["feature_level_attribution_available"] is False
+    assert explanation["full_ensemble_shap_available"] is False
+
     contract = result["runtime_contract"]
     assert contract["synthetic_only"] is True
     assert contract["human_approval_required"] is True
