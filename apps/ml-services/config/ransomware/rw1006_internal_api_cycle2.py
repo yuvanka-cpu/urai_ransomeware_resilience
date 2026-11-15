@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import json
+import logging
+from datetime import datetime, timezone
 from functools import lru_cache
 from typing import Any, Literal
 from uuid import uuid4
@@ -27,6 +30,50 @@ from config.ransomware.scenarios.scenario_event_assembler import (
 API_SCHEMA_VERSION = "1.0"
 TASK_ID = "RW-100-6"
 MODE = "synthetic_scenario"
+
+
+logger = logging.getLogger(__name__)
+
+
+def _emit_inference_audit(
+    *,
+    request_id: str,
+    trace_id: str,
+    request: InternalInferenceRequest,
+    outcome: str,
+    status_code: int,
+    result: dict[str, Any] | None = None,
+) -> None:
+    """Emit minimal request-level accountability metadata.
+
+    Raw request payloads, site identifiers and observable evidence are excluded.
+    """
+    record: dict[str, Any] = {
+        "event": "ransomware_inference_audit",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "request_id": request_id,
+        "trace_id": trace_id,
+        "endpoint": "/internal/ransomware/infer",
+        "outcome": outcome,
+        "status_code": status_code,
+        "scenario_id": request.scenario_id,
+        "industry": request.industry,
+        "site_type": request.site_type,
+    }
+
+    if result is not None:
+        record["bundle_version"] = result.get("bundle_version")
+        record["decision"] = result.get("decision")
+        runtime = result.get("runtime_contract", {})
+        record["human_approval_required"] = runtime.get(
+            "human_approval_required"
+        )
+        record["real_action_executed"] = runtime.get("real_action_executed")
+
+    logger.info(
+        "ransomware_inference_audit %s",
+        json.dumps(record, sort_keys=True),
+    )
 DEVELOPMENT_SPLITS = {"train", "validation"}
 
 RESERVED_TRUTH_KEYS = {
@@ -278,7 +325,36 @@ def infer(request: InternalInferenceRequest) -> InternalInferenceResponse:
     request_id = str(uuid4())
     trace_id = str(uuid4())
 
-    result = _score_scenario(request)
+    try:
+        result = _score_scenario(request)
+    except HTTPException as exc:
+        outcome = "rejected" if exc.status_code < 500 else "failed"
+        _emit_inference_audit(
+            request_id=request_id,
+            trace_id=trace_id,
+            request=request,
+            outcome=outcome,
+            status_code=exc.status_code,
+        )
+        raise
+    except Exception:
+        _emit_inference_audit(
+            request_id=request_id,
+            trace_id=trace_id,
+            request=request,
+            outcome="failed",
+            status_code=500,
+        )
+        raise
+
+    _emit_inference_audit(
+        request_id=request_id,
+        trace_id=trace_id,
+        request=request,
+        outcome="succeeded",
+        status_code=200,
+        result=result,
+    )
 
     return InternalInferenceResponse(
         schema_version=API_SCHEMA_VERSION,

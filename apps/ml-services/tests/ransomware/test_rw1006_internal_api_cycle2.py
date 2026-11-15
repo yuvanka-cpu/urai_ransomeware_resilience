@@ -267,3 +267,79 @@ def test_rw1006_cycle2_observable_timeline_rejects_cross_sector_site(
     )
 
     assert response.status_code == 422
+
+
+def test_rw1006_cycle2_success_emits_minimal_audit_record(monkeypatch, caplog):
+    import json
+    import logging
+
+    expected_result = {
+        "task": "RW-100-3",
+        "bundle_version": "rw0906_v2",
+        "sector": "energy",
+        "decision": "investigate",
+        "runtime_contract": {
+            "synthetic_only": True,
+            "human_approval_required": True,
+            "real_action_executed": False,
+            "operational_state_claimed": False,
+            "physical_safety_determination": "not_determined",
+        },
+    }
+    monkeypatch.setattr(api, "_score_scenario", lambda request: expected_result)
+
+    with caplog.at_level(logging.INFO):
+        response = client.post(
+            "/internal/ransomware/infer",
+            json={**VALID_REQUEST, "observable_input": {"private_marker": "DO_NOT_LOG"}},
+        )
+
+    assert response.status_code == 200
+    records = [
+        record.getMessage()
+        for record in caplog.records
+        if "ransomware_inference_audit " in record.getMessage()
+    ]
+    assert records
+    audit = json.loads(records[-1].split("ransomware_inference_audit ", 1)[1])
+    assert audit["outcome"] == "succeeded"
+    assert audit["status_code"] == 200
+    assert audit["request_id"] == response.json()["request_id"]
+    assert audit["trace_id"] == response.json()["trace_id"]
+    assert audit["bundle_version"] == "rw0906_v2"
+    assert audit["human_approval_required"] is True
+    assert audit["real_action_executed"] is False
+    assert "observable_input" not in records[-1]
+    assert "DO_NOT_LOG" not in records[-1]
+    assert VALID_REQUEST["site_id"] not in records[-1]
+
+
+def test_rw1006_cycle2_rejection_emits_audit_record(monkeypatch, caplog):
+    import json
+    import logging
+    from fastapi import HTTPException
+
+    def reject(_request):
+        raise HTTPException(status_code=404, detail="Unknown scenario")
+
+    monkeypatch.setattr(api, "_score_scenario", reject)
+
+    with caplog.at_level(logging.INFO):
+        response = client.post(
+            "/internal/ransomware/infer",
+            json=VALID_REQUEST,
+        )
+
+    assert response.status_code == 404
+    records = [
+        record.getMessage()
+        for record in caplog.records
+        if "ransomware_inference_audit " in record.getMessage()
+    ]
+    assert records
+    audit = json.loads(records[-1].split("ransomware_inference_audit ", 1)[1])
+    assert audit["outcome"] == "rejected"
+    assert audit["status_code"] == 404
+    assert audit["scenario_id"] == VALID_REQUEST["scenario_id"]
+    assert "observable_input" not in records[-1]
+    assert VALID_REQUEST["site_id"] not in records[-1]
