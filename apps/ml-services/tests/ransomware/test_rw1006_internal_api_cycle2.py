@@ -71,6 +71,27 @@ def test_rw1006_cycle2_inference_response_envelope(monkeypatch):
     assert payload["runtime_contract"] == expected_result["runtime_contract"]
 
 
+
+def test_rw1006_cycle2_observable_input_does_not_change_inference():
+    request = {
+        **VALID_REQUEST,
+        "industry": "energy",
+        "site_type": "control_centre",
+        "scenario_id": "rw-attack-070891bdbaec",
+    }
+    first = client.post(
+        "/internal/ransomware/infer",
+        json={**request, "observable_input": {"sensor_reading": 12}},
+    )
+    second = client.post(
+        "/internal/ransomware/infer",
+        json={**request, "observable_input": {"sensor_reading": 999}},
+    )
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert first.json()["result"] == second.json()["result"]
+
 def test_rw1006_cycle2_rejects_nested_ground_truth():
     request = {
         **VALID_REQUEST,

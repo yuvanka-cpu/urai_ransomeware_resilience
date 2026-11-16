@@ -28,9 +28,9 @@ Unexpected exception details are not copied into audit records.
 
 ## Verification
 Cycle 2 API tests cover rejection of nested ground-truth fields and exclusion
-of raw input and site identifiers from audit records. Inference invariance
-when observable_input changes is described by the implementation but has
-not yet been verified by a dedicated test.
+of raw input and site identifiers from audit records. A dedicated inference-
+invariance test confirms that changing observable_input does not change the
+result for the same frozen synthetic scenario.
 
 ## Limitations
 These controls do not establish production security or regulatory compliance.
