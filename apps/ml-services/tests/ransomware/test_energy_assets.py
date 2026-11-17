@@ -21,7 +21,7 @@ def load_assets():
 def test_energy_reference_assets_are_unique_and_complete():
     assets = load_assets()
 
-    assert len(assets) == 10
+    assert len(assets) == 11
 
     asset_ids = [asset["asset_id"] for asset in assets]
     assert len(asset_ids) == len(set(asset_ids))
@@ -60,4 +60,5 @@ def test_energy_assets_have_expected_types():
         "communications",
         "backup",
         "relay_management",
+        "endpoint",
     }

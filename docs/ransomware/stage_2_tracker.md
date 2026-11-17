@@ -21,10 +21,10 @@
 
 | Configuration | Energy | Petrochemical | Total |
 |---|---:|---:|---:|
-| Assets | 10 | 11 | 21 |
-| Graph edges | 9 | 11 | 20 |
+| Assets | 11 | 11 | 22 |
+| Graph edges | 10 | 11 | 21 |
 | Protected nodes | 8 | 8 | 16 |
-| **Total records** | **27** | **30** | **57** |
+| **Total records** | **29** | **30** | **59** |
 
 ## Verified contracts
 
@@ -41,6 +41,8 @@ Test file: `apps/ml-services/tests/ransomware/test_stage2_integrity.py`
 Observed during this review: the test suite was run three times, with 5 tests passing on each run. Separate run logs are not persisted in this tracker.
 
 These results verify the current integrity-test suite, not the completion of every Stage 2 requirement.
+
+Latest focused verification (17 November 2026): **14 passed, 0 failed**. The generated integrity report confirms Energy: 11 assets, 10 edges, 8 protected nodes; Petrochemical: 11 assets, 11 edges, 8 protected nodes; zero orphan or unknown references in the current canonical configurations.
 
 ## Completion and safety notes
 

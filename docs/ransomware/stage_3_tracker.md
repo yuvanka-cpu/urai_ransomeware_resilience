@@ -23,6 +23,8 @@
 
 Historical verification: the complete `apps/ml-services/tests/ransomware` suite passed 1,202 tests before the latest changes. The latest focused Stage 3 contract and integration suite passed 538 tests. The latest Cycle 3 test selection passed 654 tests, with 567 deselected and one Starlette/httpx deprecation warning. A later broad run reported 1,145 passed and 9 failed. Eight failures require the missing PyTorch dependency; one is an RW-0906 promoted-bundle checksum mismatch. The broad suite is therefore not currently green.
 
+Latest combined focused verification (17 November 2026): **76 passed, 0 failed** across canonical event schema, validation, conversion, DLQ routing, metric units, normalization, schema registry, feature leakage and split-isolation tests.
+
 ## Outstanding completion gate
 
 The derived-feature registry defines and validates seven approved units. The shared window-feature extractor enforces that all seven registered features are present in its output. Online and offline processing use this extractor, and focused feature-parity tests have passed.
