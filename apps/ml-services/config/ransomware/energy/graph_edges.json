@@ -54,6 +54,12 @@
       "source_id": "energy-blr01-asset-scada-support-001",
       "target_id": "energy-blr01-asset-relay-management-001",
       "edge_type": "service_dependency"
+    },
+    {
+      "dependency_id": "energy-blr01-dep-010",
+      "source_id": "energy-blr01-asset-identity-001",
+      "target_id": "energy-blr01-asset-endpoint-001",
+      "edge_type": "identity_trust"
     }
   ]
 }

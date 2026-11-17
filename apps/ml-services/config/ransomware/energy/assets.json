@@ -90,6 +90,15 @@
       "zone": "protection_safety",
       "criticality": "critical",
       "recovery_tier": 1
+    },
+    {
+      "asset_id": "energy-blr01-asset-endpoint-001",
+      "site_id": "energy-blr01",
+      "display_name": "Energy Enterprise Endpoint",
+      "asset_type": "endpoint",
+      "zone": "enterprise_it",
+      "criticality": "high",
+      "recovery_tier": 2
     }
   ]
 }

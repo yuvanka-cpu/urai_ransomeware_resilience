@@ -1,0 +1,123 @@
+{
+  "report": "RW-STAGE2-GRAPH-INTEGRITY",
+  "scope": [
+    "energy",
+    "petrochemical"
+  ],
+  "summary": {
+    "energy": {
+      "asset_count": 11,
+      "edge_count": 10,
+      "protected_node_count": 8,
+      "orphan_count": 0,
+      "unknown_reference_count": 0
+    },
+    "petrochemical": {
+      "asset_count": 11,
+      "edge_count": 11,
+      "protected_node_count": 8,
+      "orphan_count": 0,
+      "unknown_reference_count": 0
+    }
+  },
+  "checks_passed": 17,
+  "checks_failed": 0,
+  "overall_status": "PASS",
+  "checks": [
+    {
+      "check": "energy_sector_metadata",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "check": "energy_canonical_identifiers_and_uniqueness",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "check": "energy_asset_zones",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "check": "energy_graph_references_resolve",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "check": "energy_edge_types",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "check": "energy_no_orphan_assets",
+      "status": "PASS",
+      "details": {
+        "orphan_assets": []
+      }
+    },
+    {
+      "check": "energy_protected_nodes_read_only_and_bounded",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "check": "energy_no_direct_enterprise_to_protection_edge",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "check": "energy_required_endpoint_category",
+      "status": "PASS",
+      "details": {
+        "endpoint_present": true
+      }
+    },
+    {
+      "check": "petrochemical_sector_metadata",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "check": "petrochemical_canonical_identifiers_and_uniqueness",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "check": "petrochemical_asset_zones",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "check": "petrochemical_graph_references_resolve",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "check": "petrochemical_edge_types",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "check": "petrochemical_no_orphan_assets",
+      "status": "PASS",
+      "details": {
+        "orphan_assets": []
+      }
+    },
+    {
+      "check": "petrochemical_protected_nodes_read_only_and_bounded",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "check": "petrochemical_no_direct_enterprise_to_protection_edge",
+      "status": "PASS",
+      "details": {}
+    }
+  ],
+  "limitations": [
+    "This report validates current canonical configuration files.",
+    "It does not replace deliberate-failure tests or prove every Stage 2 exit-gate requirement."
+  ]
+}
