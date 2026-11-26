@@ -70,3 +70,30 @@ def test_protected_assets_are_not_directly_reached_from_enterprise_it():
 
             if source_zone == "enterprise_it":
                 assert target_zone != "protection_safety"
+
+
+def test_recovery_prerequisite_edges_are_preserved():
+    expected = {
+        "energy": (
+            "energy-blr01-asset-backup-001",
+            "energy-blr01-asset-scada-support-001",
+        ),
+        "petrochemical": (
+            "petrochemical-mng01-asset-backup-001",
+            "petrochemical-mng01-asset-dcs-hmi-001",
+        ),
+    }
+
+    for sector, (expected_source, expected_target) in expected.items():
+        edges = load_edges(sector)
+
+        recovery_edges = [
+            edge for edge in edges
+            if edge["edge_type"] == "recovery_prerequisite"
+        ]
+
+        assert any(
+            edge["source_id"] == expected_source
+            and edge["target_id"] == expected_target
+            for edge in recovery_edges
+        )
