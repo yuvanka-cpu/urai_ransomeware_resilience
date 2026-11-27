@@ -10,12 +10,12 @@
 |---|---|---|---|
 | S2-01 | Verify Energy asset records, sector/site identifiers, and zones. | RV | `energy/assets.json`; `shared/zone_contract.py` |
 | S2-02 | Verify Petrochemical asset records, sector/site identifiers, and zones. | RV | `petrochemical/assets.json`; `shared/zone_contract.py` |
-| S2-03 | Verify Energy graph edges and canonical asset references. | RV | `energy/graph_edges.json`; `shared/graph_contract.py` |
-| S2-04 | Verify Petrochemical graph edges and canonical asset references. | RV | `petrochemical/graph_edges.json`; `shared/graph_contract.py` |
+| S2-03 | Verify Energy graph edges and canonical asset references. | RV | `energy/graph_edges.json`; `shared/graph_contract.py`; `tests/ransomware/test_energy_graph.py`; `tests/ransomware/test_graph_integrity.py` |
+| S2-04 | Verify Petrochemical graph edges and canonical asset references. | RV | `petrochemical/graph_edges.json`; `shared/graph_contract.py`; `tests/ransomware/test_petrochemical_graph.py`; `tests/ransomware/test_graph_integrity.py` |
 | S2-05 | Prevent cross-sector and orphan graph references. | DN | `tests/ransomware/test_stage2_integrity.py` |
 | S2-06 | Verify protected-node types, read-only access, and explicit boundaries. | RV | Both sectors' `protected_nodes.json`; `shared/protected_node_contract.py` |
 | S2-07 | Prevent direct enterprise-IT edges to the protection/safety zone. | DN | `tests/ransomware/test_stage2_integrity.py` |
-| S2-08 | Run Stage 2 integrity tests. | DN | Three recorded runs; 5 passed each time |
+| S2-08 | Run Stage 2 integrity tests. | DN | Six focused Stage 2 test files; 30 passed on 27 November 2026 |
 
 ## Configuration inventory
 
@@ -36,13 +36,20 @@
 
 ## Verification record
 
-Test file: `apps/ml-services/tests/ransomware/test_stage2_integrity.py`
+Latest focused verification (27 November 2026): **30 passed, 0 failed** across:
 
-Observed during this review: the test suite was run three times, with 5 tests passing on each run. Separate run logs are not persisted in this tracker.
+- `tests/ransomware/test_stage2_integrity.py`
+- `tests/ransomware/test_protected_nodes.py`
+- `tests/ransomware/test_protected_node_boundaries.py`
+- `tests/ransomware/test_graph_integrity.py`
+- `tests/ransomware/test_energy_graph.py`
+- `tests/ransomware/test_petrochemical_graph.py`
 
-These results verify the current integrity-test suite, not the completion of every Stage 2 requirement.
+The graph integrity tests now explicitly verify that both sector configurations preserve their expected backup-to-control-support recovery-prerequisite relationships and direction.
 
-Latest focused verification (17 November 2026): **14 passed, 0 failed**. The generated integrity report confirms Energy: 11 assets, 10 edges, 8 protected nodes; Petrochemical: 11 assets, 11 edges, 8 protected nodes; zero orphan or unknown references in the current canonical configurations.
+The configuration inventory remains unchanged: Energy has 11 assets, 10 edges, and 8 protected nodes; Petrochemical has 11 assets, 11 edges, and 8 protected nodes.
+
+These results verify the focused Stage 2 tests. They do not establish completion of every Stage 2 requirement.
 
 ## Completion and safety notes
 
