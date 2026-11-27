@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from math import isclose
+from math import isclose, isfinite
 from typing import Iterable, Mapping
 
 from config.ransomware.features.window_features import (
@@ -181,9 +181,16 @@ def compare_feature_rows(
             online_value,
             float,
         ):
-            if not isclose(
-                float(offline_value),
-                float(online_value),
+            offline_number = float(offline_value)
+            online_number = float(online_value)
+
+            if not isfinite(offline_number) or not isfinite(online_number):
+                mismatches.append(
+                    f"{field}: non_finite_value"
+                )
+            elif not isclose(
+                offline_number,
+                online_number,
                 rel_tol=tolerance,
                 abs_tol=tolerance,
             ):

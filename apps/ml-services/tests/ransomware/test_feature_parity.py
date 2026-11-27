@@ -299,3 +299,20 @@ def test_rw0609_conflicting_replay_fails_before_parity():
             window_minutes=5,
             allowed_lateness=timedelta(minutes=5),
         )
+
+
+def test_rw0609_comparator_rejects_non_finite_values():
+    offline = {
+        "infinite_feature": float("inf"),
+        "nan_feature": float("nan"),
+    }
+    online = {
+        "infinite_feature": float("inf"),
+        "nan_feature": float("nan"),
+    }
+
+    parity = compare_feature_rows(offline, online)
+
+    assert not parity.passed
+    assert any("infinite_feature" in item for item in parity.mismatches)
+    assert any("nan_feature" in item for item in parity.mismatches)
