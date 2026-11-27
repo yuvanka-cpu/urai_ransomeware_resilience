@@ -148,7 +148,8 @@ def build_cycle3_dataset(
     ):
         raise ValueError("Asset leakage across dataset splits")
 
-    if len(rows) != 1260:
+    expected_rows = len(batch.scenarios) * len(WINDOWS)
+    if len(rows) != expected_rows:
         raise ValueError(
             f"Unexpected Cycle 3 dataset size: {len(rows)}"
         )

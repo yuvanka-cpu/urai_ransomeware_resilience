@@ -26,7 +26,7 @@ def dataset():
 
 
 def test_total_rows(dataset):
-    assert len(dataset.rows) == 1260
+    assert len(dataset.rows) == 1320
 
 
 def test_feature_count(dataset):
@@ -42,7 +42,7 @@ def test_split_counts(dataset):
 
     assert counts == {
         "development": 900,
-        "calibration": 360,
+        "calibration": 420,
     }
 
 
@@ -54,7 +54,7 @@ def test_sector_split_counts(dataset):
 
     assert counts == {
         ("energy", "development"): 420,
-        ("energy", "calibration"): 180,
+        ("energy", "calibration"): 240,
         ("petrochemical", "development"): 480,
         ("petrochemical", "calibration"): 180,
     }
@@ -70,7 +70,7 @@ def test_every_scenario_has_three_windows(dataset):
     for row in dataset.rows:
         windows_by_scenario[row.scenario_id].add(row.window_minutes)
 
-    assert len(windows_by_scenario) == 420
+    assert len(windows_by_scenario) == 440
     assert all(
         windows == set(WINDOWS)
         for windows in windows_by_scenario.values()

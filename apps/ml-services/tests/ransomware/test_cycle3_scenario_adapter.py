@@ -32,7 +32,7 @@ def batch():
 
 
 def test_total_scenarios(batch):
-    assert len(batch.scenarios) == 420
+    assert len(batch.scenarios) == 440
 
 
 def test_version_and_seed(batch):
@@ -52,7 +52,7 @@ def test_split_counts(batch):
 
     assert counts == {
         "development": 300,
-        "calibration": 120,
+        "calibration": 140,
     }
 
 
@@ -64,7 +64,7 @@ def test_sector_split_counts(batch):
 
     assert counts == {
         ("energy", "development"): 140,
-        ("energy", "calibration"): 60,
+        ("energy", "calibration"): 80,
         ("petrochemical", "development"): 160,
         ("petrochemical", "calibration"): 60,
     }

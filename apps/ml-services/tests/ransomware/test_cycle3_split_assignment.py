@@ -14,7 +14,7 @@ from config.ransomware.scenarios.cycle3_split_assignment import (
 
 def test_total_scenario_count():
     manifest = build_cycle3_split_manifest()
-    assert len(manifest.assignments) == 420
+    assert len(manifest.assignments) == 440
 
 
 def test_split_counts():
@@ -23,7 +23,7 @@ def test_split_counts():
 
     assert counts == {
         "development": 300,
-        "calibration": 120,
+        "calibration": 140,
     }
 
 
@@ -37,7 +37,7 @@ def test_sector_split_counts():
 
     assert counts == {
         ("energy", "development"): 140,
-        ("energy", "calibration"): 60,
+        ("energy", "calibration"): 80,
         ("petrochemical", "development"): 160,
         ("petrochemical", "calibration"): 60,
     }
@@ -60,7 +60,7 @@ def test_every_asset_has_single_split():
     for item in manifest.assignments:
         asset_splits[(item.sector, item.asset_id)].add(item.split)
 
-    assert len(asset_splits) == 21
+    assert len(asset_splits) == 22
     assert all(len(splits) == 1 for splits in asset_splits.values())
 
 

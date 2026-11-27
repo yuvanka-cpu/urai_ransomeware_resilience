@@ -103,9 +103,9 @@ def build_cycle3_adapted_scenarios(
     if used_keys != set(split_lookup):
         raise ValueError("Unconsumed Cycle 3 split assignments")
 
-    if len(adapted) != 420:
+    if len(adapted) != len(manifest.assignments):
         raise ValueError(
-            f"Unexpected Cycle 3 scenario count: {len(adapted)}"
+            "Adapted scenario count does not match split manifest"
         )
 
     return Cycle3AdaptedBatch(
