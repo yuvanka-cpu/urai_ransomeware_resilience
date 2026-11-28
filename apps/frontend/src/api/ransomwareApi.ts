@@ -124,7 +124,7 @@ function isUnavailableResult(value: unknown): value is RansomwareUnavailableResu
 
 export async function inferRansomware(
   request: RansomwareInferenceRequest,
-  timeoutMs = 2500,
+  timeoutMs = 5000,
 ): Promise<RansomwareApiResult> {
   const controller = new AbortController()
   const timeout = globalThis.setTimeout(() => controller.abort(), timeoutMs)

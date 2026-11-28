@@ -162,13 +162,22 @@ class InternalInferenceResponse(BaseModel):
 
 def _development_rows():
     _, frozen = load_and_verify_scenarios()
-    rows, feature_names = build_rows(frozen, cycle2=True)
-    development_rows = [
-        row for row in rows if row.split in DEVELOPMENT_SPLITS
+
+    development_scenarios = [
+        scenario
+        for scenario in frozen
+        if scenario.split in DEVELOPMENT_SPLITS
     ]
-    if not development_rows:
+
+    rows, feature_names = build_rows(
+        development_scenarios,
+        cycle2=True,
+    )
+
+    if not rows:
         raise ValueError("No development rows available")
-    return frozen, rows, feature_names, development_rows
+
+    return development_scenarios, rows, feature_names, rows
 
 
 @lru_cache(maxsize=1)

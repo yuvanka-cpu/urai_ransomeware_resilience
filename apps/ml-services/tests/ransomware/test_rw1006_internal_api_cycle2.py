@@ -364,3 +364,41 @@ def test_rw1006_cycle2_rejection_emits_audit_record(monkeypatch, caplog):
     assert audit["scenario_id"] == VALID_REQUEST["scenario_id"]
     assert "observable_input" not in records[-1]
     assert VALID_REQUEST["site_id"] not in records[-1]
+
+def test_rw1006_development_rows_exclude_protected_splits(monkeypatch):
+    from types import SimpleNamespace
+
+    scenarios = [
+        SimpleNamespace(scenario_id=f"scenario-{split}", split=split)
+        for split in ("train", "validation", "calibration", "test", "untouched_holdout")
+    ]
+    captured = {}
+
+    def fake_build_rows(received_scenarios, cycle2=False):
+        captured["splits"] = {scenario.split for scenario in received_scenarios}
+        captured["cycle2"] = cycle2
+        rows = [
+            SimpleNamespace(split="train"),
+            SimpleNamespace(split="validation"),
+        ]
+        return rows, ["feature"]
+
+    monkeypatch.setattr(
+        api,
+        "load_and_verify_scenarios",
+        lambda: ({}, scenarios),
+    )
+    monkeypatch.setattr(api, "build_rows", fake_build_rows)
+
+    development_scenarios, rows, feature_names, development_rows = (
+        api._development_rows()
+    )
+
+    assert captured["splits"] == {"train", "validation"}
+    assert captured["cycle2"] is True
+    assert {scenario.split for scenario in development_scenarios} == {
+        "train",
+        "validation",
+    }
+    assert rows == development_rows
+    assert feature_names == ["feature"]
