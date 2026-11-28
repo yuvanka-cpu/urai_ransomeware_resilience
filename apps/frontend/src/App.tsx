@@ -12,6 +12,7 @@ import { formatAttackRiskScore } from './api/ransomwareRiskScore'
 import { getForensicSignals, getForensicInterpretations } from './api/ransomwareForensicEvidence'
 import ModelMonitoring from './ModelMonitoring'
 import IncidentMetrics from './IncidentMetrics'
+import ResponsibleAiCompliance from './ResponsibleAiCompliance'
 import { getApprovalDisplayState } from './api/ransomwareApprovalState'
 import {
   fetchObservableTimeline,
@@ -29,6 +30,7 @@ type View =
   | 'Evidence & Audit'
   | 'Model Monitoring'
   | 'Incident Metrics'
+  | 'Responsible AI & Compliance'
 
 const SCENARIOS = {
   energy: {
@@ -82,6 +84,7 @@ const NAV_ITEMS: View[] = [
   'Evidence & Audit',
   'Model Monitoring',
   'Incident Metrics',
+  'Responsible AI & Compliance',
 ]
 
 function formatPercent(value?: number) {
@@ -1059,6 +1062,7 @@ function App() {
     if (view === 'Approval') return renderApproval()
     if (view === 'Model Monitoring') return <ModelMonitoring />
     if (view === 'Incident Metrics') return <IncidentMetrics />
+    if (view === 'Responsible AI & Compliance') return <ResponsibleAiCompliance />
     return renderAudit()
   }
 

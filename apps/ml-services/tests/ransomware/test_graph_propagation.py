@@ -7,8 +7,8 @@ from config.ransomware.graph_propagation import (
 def test_energy_graph_loads_and_uses_canonical_edges():
     graph = load_sector_graph("energy")
 
-    assert len(graph.assets) == 10
-    assert len(graph.edges) == 9
+    assert len(graph.assets) == 11
+    assert len(graph.edges) == 10
 
     for edge in graph.edges:
         assert edge.edge_type in EDGE_WEIGHTS

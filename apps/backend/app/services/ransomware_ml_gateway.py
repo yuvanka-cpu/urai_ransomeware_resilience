@@ -11,7 +11,7 @@ ML_SERVICE_URL = os.getenv(
 ).rstrip("/")
 ML_ENDPOINT = f"{ML_SERVICE_URL}/internal/ransomware/infer"
 
-DEFAULT_TIMEOUT_SECONDS = 1.0
+DEFAULT_TIMEOUT_SECONDS = 1.5
 MAX_RETRIES = 1
 
 
