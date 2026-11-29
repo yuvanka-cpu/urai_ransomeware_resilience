@@ -72,6 +72,85 @@ def test_rw1006_cycle2_inference_response_envelope(monkeypatch):
 
 
 
+
+def test_rw1006_cycle2_preserves_incoming_correlation_headers(monkeypatch, caplog):
+    import json
+    import logging
+
+    expected_result = {
+        "task": "RW-100-3",
+        "bundle_version": "rw0906_v2",
+        "sector": "energy",
+        "decision": "investigate",
+        "runtime_contract": {
+            "synthetic_only": True,
+            "human_approval_required": True,
+            "real_action_executed": False,
+            "operational_state_claimed": False,
+            "physical_safety_determination": "not_determined",
+        },
+    }
+    monkeypatch.setattr(api, "_score_scenario", lambda request: expected_result)
+
+    headers = {
+        "X-Request-ID": "backend-request-123",
+        "X-Trace-ID": "backend-trace-456",
+    }
+
+    with caplog.at_level(logging.INFO):
+        response = client.post(
+            "/internal/ransomware/infer",
+            json=VALID_REQUEST,
+            headers=headers,
+        )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["request_id"] == headers["X-Request-ID"]
+    assert payload["trace_id"] == headers["X-Trace-ID"]
+
+    records = [
+        record.getMessage()
+        for record in caplog.records
+        if "ransomware_inference_audit " in record.getMessage()
+    ]
+    assert records
+    audit = json.loads(records[-1].split("ransomware_inference_audit ", 1)[1])
+    assert audit["request_id"] == headers["X-Request-ID"]
+    assert audit["trace_id"] == headers["X-Trace-ID"]
+
+
+def test_rw1006_cycle2_generates_ids_when_correlation_headers_are_missing(
+    monkeypatch,
+):
+    expected_result = {
+        "task": "RW-100-3",
+        "bundle_version": "rw0906_v2",
+        "sector": "energy",
+        "decision": "investigate",
+        "runtime_contract": {
+            "synthetic_only": True,
+            "human_approval_required": True,
+            "real_action_executed": False,
+            "operational_state_claimed": False,
+            "physical_safety_determination": "not_determined",
+        },
+    }
+    monkeypatch.setattr(api, "_score_scenario", lambda request: expected_result)
+
+    first = client.post("/internal/ransomware/infer", json=VALID_REQUEST)
+    second = client.post("/internal/ransomware/infer", json=VALID_REQUEST)
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert first.json()["request_id"]
+    assert first.json()["trace_id"]
+    assert second.json()["request_id"]
+    assert second.json()["trace_id"]
+    assert first.json()["request_id"] != second.json()["request_id"]
+    assert first.json()["trace_id"] != second.json()["trace_id"]
+
+
 def test_rw1006_cycle2_observable_input_does_not_change_inference():
     request = {
         **VALID_REQUEST,

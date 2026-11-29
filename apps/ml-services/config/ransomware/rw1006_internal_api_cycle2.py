@@ -7,7 +7,7 @@ from functools import lru_cache
 from typing import Any, Literal
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from config.ransomware.baselines import RobustAnomalyBaseline
@@ -330,9 +330,20 @@ def health() -> dict[str, str]:
     "/internal/ransomware/infer",
     response_model=InternalInferenceResponse,
 )
-def infer(request: InternalInferenceRequest) -> InternalInferenceResponse:
-    request_id = str(uuid4())
-    trace_id = str(uuid4())
+def infer(
+    request: InternalInferenceRequest,
+    x_request_id: str | None = Header(default=None, alias="X-Request-ID"),
+    x_trace_id: str | None = Header(default=None, alias="X-Trace-ID"),
+) -> InternalInferenceResponse:
+    def valid_correlation_id(value: str | None) -> str:
+        if value and len(value) <= 128 and all(
+            character.isalnum() or character in "-_.:" for character in value
+        ):
+            return value
+        return str(uuid4())
+
+    request_id = valid_correlation_id(x_request_id)
+    trace_id = valid_correlation_id(x_trace_id)
 
     try:
         result = _score_scenario(request)
