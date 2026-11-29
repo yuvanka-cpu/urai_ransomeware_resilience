@@ -49,6 +49,24 @@ export interface Thresholds {
   high_risk?: number
 }
 
+export interface ModelExplanation {
+  method: string
+  decision: Decision
+  component_scores: {
+    rule: number | null
+    anomaly: number | null
+    catboost: number | null
+    graph: number | null
+    temporal: number | null
+  }
+  calibrated_probability: number
+  investigate_threshold: number
+  high_risk_threshold: number
+  unavailable_components: string[]
+  feature_level_attribution_available: boolean
+  full_ensemble_shap_available: boolean
+}
+
 export interface RuntimeContract {
   synthetic_only: boolean
   human_approval_required: boolean
@@ -66,6 +84,7 @@ export interface ModelResult {
   components: ComponentScores
   calibration: CalibrationInfo
   thresholds: Thresholds
+  explanation?: ModelExplanation
   runtime_contract: RuntimeContract
 }
 

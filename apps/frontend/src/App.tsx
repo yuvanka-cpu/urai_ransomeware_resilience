@@ -1013,6 +1013,71 @@ function App() {
               investigation is required before drawing operational conclusions.
             </div>
           </div>
+
+          <div className="reserved-fields">
+            <span>Model explanation transparency</span>
+            {result?.model_result?.explanation ? (
+              <>
+                <div className="detail-grid">
+                  <div>
+                    <span>Explanation method</span>
+                    <strong>{result.model_result.explanation.method}</strong>
+                  </div>
+                  <div>
+                    <span>Explanation decision</span>
+                    <strong>{result.model_result.explanation.decision}</strong>
+                  </div>
+                  <div>
+                    <span>Calibrated probability</span>
+                    <strong>{result.model_result.explanation.calibrated_probability.toFixed(3)}</strong>
+                  </div>
+                  <div>
+                    <span>Investigate threshold</span>
+                    <strong>{result.model_result.explanation.investigate_threshold.toFixed(3)}</strong>
+                  </div>
+                  <div>
+                    <span>High-risk threshold</span>
+                    <strong>{result.model_result.explanation.high_risk_threshold.toFixed(3)}</strong>
+                  </div>
+                  {Object.entries(result.model_result.explanation.component_scores).map(
+                    ([name, score]) => (
+                      <div key={name}>
+                        <span>{name} component score</span>
+                        <strong>{score == null ? 'Unavailable' : score.toFixed(3)}</strong>
+                      </div>
+                    ),
+                  )}
+                </div>
+                <div>
+                  <strong>Unavailable components:</strong>{' '}
+                  {result.model_result.explanation.unavailable_components.length
+                    ? result.model_result.explanation.unavailable_components.join(', ')
+                    : 'None reported'}
+                </div>
+                <div>
+                  <strong>Feature-level attribution:</strong>{' '}
+                  {result.model_result.explanation.feature_level_attribution_available
+                    ? 'Available'
+                    : 'Not available'}
+                </div>
+                <div>
+                  <strong>Full-ensemble SHAP:</strong>{' '}
+                  {result.model_result.explanation.full_ensemble_shap_available
+                    ? 'Available'
+                    : 'Not available'}
+                </div>
+                <p>
+                  This is component-score transparency, not proof of compromise
+                  or a causal explanation.
+                </p>
+              </>
+            ) : (
+              <div>
+                Structured model explanation metadata is unavailable.
+                No explanation is fabricated.
+              </div>
+            )}
+          </div>
         </article>
 
         <div className="content-grid">

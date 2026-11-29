@@ -1,4 +1,5 @@
 import type {
+  ModelExplanation,
   RansomwareInferenceRequest,
   RansomwareApiResult,
   RansomwareResult,
@@ -37,6 +38,50 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+function isModelExplanation(value: unknown): value is ModelExplanation {
+  if (!isRecord(value)) return false
+
+  const scores = value.component_scores
+  if (!isRecord(scores)) return false
+
+  const validScore = (score: unknown): boolean =>
+    score === null ||
+    (typeof score === 'number' &&
+      Number.isFinite(score) &&
+      score >= 0 &&
+      score <= 1)
+
+  const validUnitInterval = (number: unknown): boolean =>
+    typeof number === 'number' &&
+    Number.isFinite(number) &&
+    number >= 0 &&
+    number <= 1
+
+  const validDecision =
+    value.decision === 'normal' ||
+    value.decision === 'investigate' ||
+    value.decision === 'high_risk'
+
+  return (
+    typeof value.method === 'string' &&
+    validDecision &&
+    validScore(scores.rule) &&
+    validScore(scores.anomaly) &&
+    validScore(scores.catboost) &&
+    validScore(scores.graph) &&
+    validScore(scores.temporal) &&
+    validUnitInterval(value.calibrated_probability) &&
+    validUnitInterval(value.investigate_threshold) &&
+    validUnitInterval(value.high_risk_threshold) &&
+    Array.isArray(value.unavailable_components) &&
+    value.unavailable_components.every(
+      (component) => typeof component === 'string',
+    ) &&
+    typeof value.feature_level_attribution_available === 'boolean' &&
+    typeof value.full_ensemble_shap_available === 'boolean'
+  )
+}
+
 function isRansomwareResult(value: unknown): value is RansomwareResult {
   if (!isRecord(value)) return false
 
@@ -64,6 +109,9 @@ function isRansomwareResult(value: unknown): value is RansomwareResult {
     value.artifact_status === 'loaded' &&
     value.data_provenance === 'LIVE_MODEL' &&
     model.decision === value.decision &&
+    (model.explanation === undefined ||
+      (isModelExplanation(model.explanation) &&
+        model.explanation.decision === model.decision)) &&
     typeof model.bundle_version === 'string' &&
     typeof model.task === 'string' &&
     typeof model.sector === 'string' &&

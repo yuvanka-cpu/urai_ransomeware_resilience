@@ -53,6 +53,23 @@ const VALID_RESPONSE = {
       investigate: 0.2,
       high_risk: 0.7,
     },
+    explanation: {
+      method: 'component_score_transparency',
+      decision: 'investigate',
+      component_scores: {
+        rule: 0.25,
+        anomaly: 0.2,
+        catboost: 0.31,
+        graph: 0.18,
+        temporal: null,
+      },
+      calibrated_probability: 0.29,
+      investigate_threshold: 0.2,
+      high_risk_threshold: 0.7,
+      unavailable_components: ['temporal'],
+      feature_level_attribution_available: false,
+      full_ensemble_shap_available: false,
+    },
     runtime_contract: {
       synthetic_only: true,
       human_approval_required: true,
@@ -331,6 +348,73 @@ describe('RW-120-2 ransomware API adapter', () => {
 
     await expect(inferRansomware(VALID_REQUEST, 1)).rejects.toMatchObject({
       kind: 'timeout',
+    })
+  })
+})
+
+
+describe('RW-120-2 model explanation contract', () => {
+  it('accepts a valid structured model explanation', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify(VALID_RESPONSE), { status: 200 }),
+      ),
+    )
+
+    const result = await inferRansomware(VALID_REQUEST)
+
+    if (result.runtime_state !== 'live_model') {
+      throw new Error('Expected a live-model inference response.')
+    }
+
+    expect(result.model_result?.explanation?.method).toBe(
+      'component_score_transparency',
+    )
+    expect(
+      result.model_result?.explanation?.feature_level_attribution_available,
+    ).toBe(false)
+    expect(
+      result.model_result?.explanation?.full_ensemble_shap_available,
+    ).toBe(false)
+  })
+
+  it('accepts a valid response when optional explanation metadata is absent', async () => {
+    const response = structuredClone(VALID_RESPONSE)
+    delete (response.model_result as {
+      explanation?: typeof VALID_RESPONSE.model_result.explanation
+    }).explanation
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify(response), { status: 200 }),
+      ),
+    )
+
+    const result = await inferRansomware(VALID_REQUEST)
+
+    expect(result.runtime_state).toBe('live_model')
+    if (result.runtime_state === 'live_model') {
+      expect(result.model_result?.explanation).toBeUndefined()
+    }
+  })
+
+  it('rejects malformed explanation metadata', async () => {
+    const response = structuredClone(VALID_RESPONSE)
+    ;(response.model_result.explanation as {
+      full_ensemble_shap_available: unknown
+    }).full_ensemble_shap_available = 'false'
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify(response), { status: 200 }),
+      ),
+    )
+
+    await expect(inferRansomware(VALID_REQUEST)).rejects.toMatchObject({
+      kind: 'invalid_response',
     })
   })
 })

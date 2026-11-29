@@ -402,3 +402,42 @@ def test_rw1006_development_rows_exclude_protected_splits(monkeypatch):
     }
     assert rows == development_rows
     assert feature_names == ["feature"]
+
+def test_rw1006_cycle2_unexpected_failure_emits_minimal_audit_record(
+    monkeypatch, caplog
+):
+    import json
+    import logging
+
+    def fail(_request):
+        raise RuntimeError("PRIVATE_INTERNAL_ERROR_DO_NOT_LOG")
+
+    monkeypatch.setattr(api, "_score_scenario", fail)
+
+    failure_client = TestClient(api.app, raise_server_exceptions=False)
+
+    with caplog.at_level(logging.INFO):
+        response = failure_client.post(
+            "/internal/ransomware/infer",
+            json=VALID_REQUEST,
+        )
+
+    assert response.status_code == 500
+
+    records = [
+        record.getMessage()
+        for record in caplog.records
+        if "ransomware_inference_audit " in record.getMessage()
+    ]
+
+    assert records
+    audit = json.loads(
+        records[-1].split("ransomware_inference_audit ", 1)[1]
+    )
+
+    assert audit["outcome"] == "failed"
+    assert audit["status_code"] == 500
+    assert audit["scenario_id"] == VALID_REQUEST["scenario_id"]
+    assert "PRIVATE_INTERNAL_ERROR_DO_NOT_LOG" not in records[-1]
+    assert "observable_input" not in records[-1]
+    assert VALID_REQUEST["site_id"] not in records[-1]
